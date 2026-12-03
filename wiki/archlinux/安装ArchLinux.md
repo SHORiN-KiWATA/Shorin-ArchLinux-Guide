@@ -863,7 +863,7 @@ cmatrix -r
 
 2. 给 AI 指令进行系统安装
 
-   >因为 Live 环境没有中文输入法，只能用英文和 AI 交流，输入一些简单的短语就行，实在不懂的话让豆包帮忙翻译。
+   因为 Live 环境没有中文输入法，只能用英文和 AI 交流，输入一些简单的短语就行，实在不懂的话让豆包帮忙翻译。
 
    以下是一个最小化的提示词示例，注意把 root 密码改成你自己的：
 
@@ -872,14 +872,14 @@ cmatrix -r
 
    # 我们现在在 archiso 的 live 环境里。首先扩大 cowspace 的大小，然后自动安装 archlinux。Root 密码设置为 shorin。
    ```
-   > 无论你怎么写提示词，都必须先告诉 AI 现在在 Arch Linux 的 Live 环境中，然后第一件事情必须是增加 cowspace 大小，否则运行空间会不够用。
+   无论你怎么写提示词，都必须先告诉 AI 现在在 Arch Linux 的 Live 环境中，然后第一件事情必须是增加 cowspace 大小，否则运行空间会不够用。
 
-   你也可以带上更具体的需求，不过更推荐的用法是让 AI 按照这篇文档进行安装。OpenCode 自带了网络搜索和网页爬取工具：
+   你也可以带上更具体的需求，不过我更推荐的用法是让 AI 按照这篇文档进行安装。OpenCode 自带了网络搜索和网页爬取工具：
 
    ```text
    We are in the archiso live. First, increase the cowspace size. Then install archlinux following the guide from github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide.
    ```
-   此时 AI 会根据文档的步骤向你确认一系列事情。
+   此时 AI 会根据这篇文档的步骤向你确认一系列事情。
 
 3. 重启
 
