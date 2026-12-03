@@ -577,7 +577,7 @@ passwd
 
    >`--bootloader-id` 取一个启动项名字；
 
-   上面这段命令在 `/efi/EFI/ARCH` 目录生成 `grubx64.efi` 文件，同时在主板的存储芯片（NVRAM）中生成对应的启动项。
+   上面这段命令在 `/efi/EFI/ARCH` 目录生成 `grubx64.efi` 文件，把 grub 安装到了 `/boot/grub`，同时在主板的存储芯片（NVRAM）中生成对应的启动项。
 
 3. 可选：安装回退引导
 
@@ -671,13 +671,11 @@ passwd
    ok=1
    ```
 
-   > 注意，如果你使用 LVM、RAID 或 encryption 则不适用这个方法
-
 ### ZRAM
 
 > [zswap - ArchWiki](https://wiki.archlinux.org/title/Zswap) | [zram - ArchWiki](https://wiki.archlinux.org/title/Zram)
 
-ZRAM 将内存的部分空间用作交换空间，如果你没有配置 Swap，请一定配置 ZRAM。
+ZRAM 将内存的部分空间用作交换空间。整理内存中的闲置数据，提高运行速度，扩大可用内存。如果你没有配置 Swap，请一定配置 ZRAM。
 
 1. 安装 zram-generator
 
