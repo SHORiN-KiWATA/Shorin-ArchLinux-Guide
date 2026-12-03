@@ -29,10 +29,6 @@ Harness，字面意思是套在马身上让马干活的东西，AI Harness 可�
 
 启动只需运行 `opencode` 命令即可。
 
-### 配置网络搜索
-
-可以去获取几个网络搜索 API，例如 [Tavily](https://www.tavily.com/)、[Firecrawl](https://www.firecrawl.dev/)、[AnySearch](https://www.anysearch.com/home)。然后把 API 交给 AI，让它自己写一个网络搜索工具，免费额度一般就够日常使用了。
-
 ## 使用场景
 
 想象一下，你在终端敲下一段命令，某种程度上就相当于你在跟终端对话，只不过说的是“终端语言”，而不是自然语言。理解了这一本质，也就明白了 AI 为什么会改变使用电脑，尤其是使用 Linux 系统的方式。Linux 通常不依赖 GUI，可以通过 CLI（命令行）完成大多数事情。通过自然语言跟 AI 对话，AI 会运行合适的命令去执行我们交给它的任务，这就让一个完全不懂 CLI 的人也能拥有使用 CLI 的能力，而 CLI 的强大和便利，无需多言。
