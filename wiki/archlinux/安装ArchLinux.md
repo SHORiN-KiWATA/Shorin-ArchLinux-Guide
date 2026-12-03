@@ -25,7 +25,7 @@
 
 - Linux 目录结构
 
-   Linux 的目录是由 `/` 左斜杠开头的树状结构，所以 `/` 被称为根目录（root 目录）。例如 `/home` 就是根目录下的 home 目录，`/home/shorin` 就是根目录下的 home 目录里面的 shorin 目录。
+   Linux 的目录是由 `/` 左斜杠开头的树状结构，所以 `/` 被称为根目录（root）。例如 `/home` 就是根目录下的 home 目录，`/home/shorin` 就是根目录下的 home 目录里面的 shorin 目录。
 
 - 挂载
 
