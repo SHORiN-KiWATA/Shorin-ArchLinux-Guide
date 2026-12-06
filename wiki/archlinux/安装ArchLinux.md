@@ -653,11 +653,11 @@ passwd
    通常环境变量会存储在 `/boot/grub/grubenv` 中，这与`启动项记忆`等实用功能相关，但 Btrfs 文件系统的特殊性导致了写入异常。从 GRUB 2.14 版本开始，可以初始化 Btrfs Header 中的部分区域用于 `grubenv` 相关功能。
    
    ```
-   grub-editenv - set ok=1
+   grub-set-default 0
    
-   # grub-editenv 编辑 grubenv
-   # 短横杠代表 /boot/grub/grubenv 
-   # set ok=1 这里随意写了点东西初始化环境快
+   # grub-set-default 设置默认启动项，写入 /boot/grub/grubenv 的 saved_entry
+   # 0 代表菜单第一项（从 0 开始数），也可以写菜单项标题
+   # 第一次写入 grubenv 时会顺带初始化 Btrfs 环境块
    ```
 
    可以使用如下命令验证
@@ -668,7 +668,7 @@ passwd
    应该会看到类似下面这样的输出
    ```
    env_block=512+1
-   ok=1
+   saved_entry=0
    ```
 
 ### ZRAM
