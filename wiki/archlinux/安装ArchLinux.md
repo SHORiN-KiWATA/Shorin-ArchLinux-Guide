@@ -323,18 +323,17 @@ cfdisk /dev/nvme0n1 #选择自己要使用的硬盘进行分区
 - 挂载
 
   ```shell
-  mount -t btrfs /dev/nvme0n1p2（根分区名） /mnt
+  mount -t btrfs /dev/nvme0n1p2 /mnt
    ```
 
-   `mount` 挂载命令；
+   `mount` 挂载命令；`-t` 指定文件系统；
 
-   `-t` 指定文件系统；
+   记得把`/dev/nvme0n1p2`更换为你实际的跟分区设备名称。这条命令把 `/dev/nvme0n1p2` 分区挂载到了 `/mnt` 目录，而 `/dev/nvme0n1p2` 是我们将要安装的系统的 `根分区`，这意味着 `/mnt` 成为了我们将要安装的系统的 `根`。
 
-   这条命令把 `/dev/nvme0n1p2` 分区挂载到了 `/mnt` 目录，而 `/dev/nvme0n1p2` 是我们将要安装的系统的 `根分区`，这意味着 `/mnt` 成为了我们将要安装的系统的 `根`。
 - 创建子卷
 
   ```shell
-  btrfs subvolume create /mnt/@
+  btrfs subvolume create /mnt/@  #按上方向键可以调出上次运行的命令。
   btrfs subvolume create /mnt/@home
   btrfs subvolume create /mnt/@swap #如果你的内存大于等于 16G 且不需要休眠到硬盘功能，不做大型项目的话跳过这个
   ```
@@ -362,7 +361,7 @@ cfdisk /dev/nvme0n1 #选择自己要使用的硬盘进行分区
    # compress=zstd 指定透明压缩，zstd 是压缩算法
    ```
 
-   和刚刚的挂载是一样的操作，不过这次是把 `/dev/nvme0n1p2` 上的 `@` 子卷挂载到了 `/mnt`，而不是把 `/dev/nvme0n1p2` 挂载到 `/mnt`。
+   记得把`/dev/nvme0n1p2`改成你实际的根设备名称。和刚刚的挂载是一样的操作，不过这次是把 `/dev/nvme0n1p2` 上的 `@` 子卷挂载到了 `/mnt`，而不是把 `/dev/nvme0n1p2` 挂载到 `/mnt`。
 
    `compress` 是 Btrfs 的另一个特性，透明压缩。在数据写入磁盘前先进行压缩，提升读写性能，节省空间，延长寿命。可以像这样 `zstd:3` 指定压缩等级，最高 15。默认为 3，在意 CPU 性能可以设置成 1。
 
@@ -372,13 +371,15 @@ cfdisk /dev/nvme0n1 #选择自己要使用的硬盘进行分区
    mount --mkdir -t btrfs -o subvol=/@home,compress=zstd /dev/nvme0n1p2 /mnt/home
    ```
 
-   由于 `/mnt` 下没有 `/mnt/home` 这个目录，所以要加上 `--mkdir` 命令创建 `/mnt/home` 用来挂载。把 `@home` 子卷挂载到了 `/mnt/home`。
+   记得把`/dev/nvme0n1p2`改成你实际的根设备名称。由于 `/mnt` 下没有 `/mnt/home` 这个目录，所以要加上 `--mkdir` 命令创建 `/mnt/home` 用来挂载。把 `@home` 子卷挂载到了 `/mnt/home`。
 
 3. 可选：挂载 swap 子卷
 
    ```bash
    mount --mkdir -t btrfs -o subvol=/@swap,compress=zstd /dev/nvme0n1p2 /mnt/swap
    ```
+
+   记得把`/dev/nvme0n1p2`改成你实际的根设备名称。
 
 4. 挂载 EFI 分区（ESP）
 
@@ -438,7 +439,7 @@ Vim 是以键盘操作为核心理念的文本编辑器，很陌生，但是绝�
 
 ### 可选：硬盘 Swap 交换空间
 
-<details><summary>[展开/收起] 如果内存大于等于 16G 且不需要休眠到硬盘功能，不做大型项目的话跳过硬盘 Swap，后面会配置更适合现代设备的内存 Swap（ZRAM）</summary>
+<details><summary>[展开/收起] 如果内存大于等于 16G 且不需要休眠到硬盘功能，不做大型项目的话跳过硬盘 Swap 这一部分，后面会配置更适合现代设备的内存 Swap（ZRAM）</summary>
 
 参考链接：
 
@@ -537,7 +538,7 @@ ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
    vim /etc/locale.gen
    ```
 
-   左斜杠键进行搜索；`x` 键剪贴掉 `en_US.UTF-8 UTF-8` 和 `zh_CN.UTF-8 UTF-8` 的前面代表注释的井号；`:wq` 保存并退出。
+   左斜杠键进入搜索模式；输入 `en_US`，回车确认搜索，按`n键`或者`Shift+n键`可以跳转搜索到的项目；`x` 键剪贴掉 `en_US.UTF-8 UTF-8` 和 `zh_CN.UTF-8 UTF-8` 前面代表注释的井号；`:wq` 保存并退出。
 
 2. 生成本地化配置
 
@@ -593,7 +594,7 @@ passwd
 
    `efibootmgr` 管理 UEFI 启动项；
 
-   `os-prober` 和 `fuse3` 用于双系统配置。
+   `os-prober` 和 `fuse3` 用于多系统引导配置。
 
 2. 安装引导
 
@@ -665,11 +666,11 @@ passwd
 
    - 禁用 watchdog
 
-     `GRUB_CMDLINE_LINUX_DEFAULT` 里添加 `nowatchdog` 以及 `modprobe.blacklist=sp5100_tco`。Intel CPU 用户把 `sp5100_tco` 换成 `iTCO_wdt`。
+     `GRUB_CMDLINE_LINUX_DEFAULT` 里添加 `nowatchdog` 以及 `modprobe.blacklist=sp5100_tco`，Intel CPU 用户把这里的 `sp5100_tco` 换成 `iTCO_wdt`。
 
      watchdog 的目的简单来说是在系统死机的时候自动重启系统。对个人用户来说没有意义，禁用以节省系统资源、提高开机和关机速度。
 
-    - 允许使用 os-prober 搜索其他系统
+    - 多系统时：允许使用 os-prober 搜索其他系统
 
       取消最后一行 `GRUB_DISABLE_OS_PROBER=false` 的注释。
 
@@ -709,7 +710,7 @@ passwd
 
 > [zswap - ArchWiki](https://wiki.archlinux.org/title/Zswap) | [zram - ArchWiki](https://wiki.archlinux.org/title/Zram)
 
-ZRAM 将内存的部分空间用作交换空间。整理内存中的闲置数据，提高运行速度，扩大可用内存。如果你没有配置 Swap，请一定配置 ZRAM。
+ZRAM 将内存的部分空间用作交换空间。整理内存中的闲置数据，提高运行速度，扩大可用内存。如果你没有配置 Swap，请一定配置 ZRAM。前面配置了 Swap 的不需要配置 ZRAM，跳过这一部分。
 
 1. 安装 zram-generator
 
