@@ -161,16 +161,50 @@ NTP service: active
 timedatectl set-ntp true
 ```
 
-### Reflector 自动设置镜像源
+### 设置镜像源
 
-用 `reflector` 配置最快最新的镜像源，大幅提高软件下载速度。
+软件源决定了你从哪里下载软件。镜像源会从官方主仓库或者大型镜像源同步软件数据，设置属于你所在地区的镜像源以获得最佳的下载速度。
+
+中国大陆地区的推荐配置方法略有不同，注意区分。
+
+#### 如果你在中国大陆
+
+推荐使用[教育网联合镜像站](https://mp.weixin.qq.com/s/ipei4VrTTII0DgZqzMIzyw)
+
+1. 关闭自动软件配置功能
+
+   archiso 启动后会在后台运行 `reflector`，自动重写镜像列表。关闭它，以免它覆盖我们手动写的配置
+   
+   ```
+   systemctl stop reflector.service
+   ```
+
+2. 配置镜像源
+   
+   运行下面这条命令：
+
+   ```
+   echo 'Server = https://mirrors.cernet.edu.cn/archlinux/$repo/os/$arch' > /etc/pacman.d/mirrorlist
+   ```
+   
+   命令比较长，注意检查拼写。可以用 `cat /etc/pacman.d/mirrorlist` 命令把文件内容打印出来看看有没有写错。
+   
+   >`echo` 用于打印字符；
+   
+   >`''`两个单引号括起来的是要打印的内容。此处必须是单引号，因为`$repo`和`$arch`的美元符号代表取`repo`和`arch`这两个变量的值，这两个变量是留给 pacman 包管理器的占位符，在 Sell 里取值为空，单引号括起来能将其作为字符串原原本本地打印出来；
+   
+   >`>`紧接着的大于号将打印出来的文字覆盖写入（清空原本的文件并写入） `/etc/pacman.d/mirrorlist`，这个文件在 `/etc` 目录下的 `pacman.d` 目录里，名字是 `mirrorlist`。
+
+#### 如果你不在中国大陆
+
+用 `reflector` 配置最快最新的镜像源，大幅提高软件下载速度。示例命令如下，记得将 `-c` 后的国家/地区代码换成你实际所在地区的。
 
 ```bash
-reflector -p https -a 12 -c cn --v --sort rate --save /etc/pacman.d/mirrorlist
+reflector -p https -a 12 -c jp --v --sort rate --save /etc/pacman.d/mirrorlist
 
 # -p（protocol） https 指定 https 协议的链接
 # -a（age） 12 指定最近 12 小时更新过的源
-# -c（country） cn 指定国家为中国（可以增加邻国）
+# -c（country） jp 指定国家为日本（换成你实际所在地区，可以增加邻国）
 # --v（verbose） 过程可视化
 # --sort rate 按照下载速度排序（经过前面几道筛选，镜像源通常已经足够稳定，所以这里直接按照速度排序即可）
 # --save /etc/pacman.d/mirrorlist 将结果保存到 /etc/pacman.d/mirrorlist
