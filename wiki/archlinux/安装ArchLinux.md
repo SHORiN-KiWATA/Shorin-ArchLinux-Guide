@@ -14,7 +14,7 @@
 
 - [手动安装省流版](手动安装省流版.md)
 
->视频教程（如果内容和文档不同请以文档为准）：[【从「Linux Mint 入门」到「Arch Linux 安装详解」桌面端 Linux 入门的最佳路径】](https://www.bilibili.com/video/BV19DBqB4EY4/?share_source=copy_web&vd_source=1c6a132d86487c8c4a29c7ff5cd8ac50)
+视频教程（如果内容和文档不同请以文档为准）：[【从「Linux Mint 入门」到「Arch Linux 安装详解」桌面端 Linux 入门的最佳路径】](https://www.bilibili.com/video/BV19DBqB4EY4/?share_source=copy_web&vd_source=1c6a132d86487c8c4a29c7ff5cd8ac50)
 
 新手建议先手动安装，把其他安装方式当作重装系统的便利手段，否则日后出现问题自己不会解决。如果手动安装太难，就先使用开箱即用的 Arch，比如 CachyOS。
 
@@ -73,7 +73,7 @@
 
 >不同的人安装 Arch 时的分区、Bootloader、文件系统等内容都会略有不同。这部分简单总结我的方案，对安装有一个大概的画面，看不懂也没关系。
 
-Win 加 Linux 双系统；分区时创建独立于 Windows 的启动分区（ESP）并挂载到 `/efi`，剩下的所有空间创建为一个大分区；文件系统使用 Btrfs，创建 `@` 和 `@home` 子卷；Bootloader 使用最常用的 GRUB；Swap（交换空间）使用 ZRAM（内存压缩）配合硬盘 Swap；联网工具使用最常用的 NetworkManager。
+Win 加 Linux 双系统；分区时创建独立于 Windows 的启动分区（ESP）并挂载到 `/efi`，剩下的所有空间创建为一个大分区；文件系统使用 Btrfs，创建 `@` 和 `@home` 子卷；Bootloader 使用最常用的 GRUB；联网工具使用最常用的 NetworkManager。
 
 ## 手动安装
 
@@ -281,15 +281,42 @@ cfdisk /dev/nvme0n1 #选择自己要使用的硬盘进行分区
 
    >也可以直接使用 Windows 的 EFI 分区，但是不推荐。如果你一定要共享的话跳过后面格式化 EFI 分区和安装回退引导这两个步骤。
 
-3. 根分区
+3. SWAP 交换分区
+
+   交换分区用于存放内存中的冷数据，可以提高电脑的运行效率。还能把硬盘当作虚拟内存使用，从而扩大可用内存。硬盘上的交换空间还可以用于休眠。休眠指的是把系统当前状态保存到硬盘上的交换空间，然后电脑完全断电，下一次开机可以恢复到休眠前的状态。硬盘上的交换空间有`交换分区`和`交换文件`两种方式，这里推荐使用`交换分区`的方式。
+
+   >本文要使用 BTRFS 文件系统，而 BTRFS 使用 `device add` 扩容硬盘后不兼容交换文件，所以推荐交换分区。 
+
+   在 cfdisk 的界面中再次选中空闲空间，新建一个分区，类型选择 Linux SWAP。分区大小根据自己的内存大小计算，可以参考下面这个表格：
+
+   | 内存(GB) | 不需要休眠(GB) | 需要休眠（GB） | 不建议超过（GB） |
+   | -------- | -------------- | -------------- | ---------------- |
+   | 1        | 1              | 2              | 2                |
+   | 2        | 2              | 3              | 4                |
+   | 3        | 3              | 5              | 6                |
+   | 4        | 4              | 6              | 8                |
+   | 5        | 5              | 7              | 10               |
+   | 6        | 6              | 8              | 12               |
+   | 8        | 8              | 11             | 16               |
+   | 12       | 8              | 15             | 24               |
+   | 16       | 8              | 20             | 32               |
+   | 24       | 12             | 29             | 48               |
+   | 32       | 16             | 38             | 64               |
+   | 64       | 32             | 72             | 128              |
+   | 128      | 64             | 139            | 256              |
+   | 256      | 64             | 272            | 512              |
+
+   常见的 16 GB 内存的机器通常分配 8GB 交换空间，如果需要休眠到硬盘，交换空间要大于内存。
+   
+4. 根分区
 
    其余空间全部分到一个分区里，类型 `linux filesystem` 不需要更改。
 
-4. 保存
+5. 保存
 
    选择 `write`，输入 `yes` 保存。`quit` 退出。
 
->后续如果需要扩容 Btrfs 的话可以看：[附录：Btrfs 扩容和缩小](./附录.md#btrfs-扩容和缩小)
+后续如果需要扩容硬盘空间的话可以看：[附录：Btrfs 扩容和缩小](./附录.md#btrfs-扩容和缩小)
 
 #### 格式化分区
 
@@ -305,13 +332,19 @@ cfdisk /dev/nvme0n1 #选择自己要使用的硬盘进行分区
 2. 格式化 EFI 分区
 
    ```shell
-   mkfs.fat -F 32 /dev/nvme0n1p1（EFI 分区名）
+   mkfs.fat -F 32 /dev/nvme0n1p1 #此处更换为你实际的 EFI 分区名称
    ```
 
-3. 格式化 Btrfs 根分区
+3. 格式化交换空间
 
    ```shell
-   mkfs.btrfs /dev/nvme0n1p2（根分区名）
+   mkswap /dev/nvme0n1p2 #此处更换为你实际的交换分区名称
+   ```
+
+4. 格式化 Btrfs 根分区
+
+   ```shell
+   mkfs.btrfs /dev/nvme0n1p3 #此处更换为你实际的根分区名
 
    #加上 -f 参数可以强制格式化
    ```
@@ -323,19 +356,18 @@ cfdisk /dev/nvme0n1 #选择自己要使用的硬盘进行分区
 - 挂载
 
   ```shell
-  mount -t btrfs /dev/nvme0n1p2 /mnt
+  mount -t btrfs /dev/nvme0n1p3 /mnt
    ```
 
    `mount` 挂载命令；`-t` 指定文件系统；
 
-   记得把`/dev/nvme0n1p2`更换为你实际的跟分区设备名称。这条命令把 `/dev/nvme0n1p2` 分区挂载到了 `/mnt` 目录，而 `/dev/nvme0n1p2` 是我们将要安装的系统的 `根分区`，这意味着 `/mnt` 成为了我们将要安装的系统的 `根`。
+   记得把`/dev/nvme0n1p3`更换为你实际的跟分区设备名称。这条命令把 `/dev/nvme0n1p3` 分区挂载到了 `/mnt` 目录，而 `/dev/nvme0n1p3` 是我们将要安装的系统的 `根分区`，这意味着 `/mnt` 成为了我们将要安装的系统的 `根`。
 
 - 创建子卷
 
   ```shell
   btrfs subvolume create /mnt/@  #按上方向键可以调出上次运行的命令。
   btrfs subvolume create /mnt/@home
-  btrfs subvolume create /mnt/@swap #如果你的内存大于等于 16G 且不需要休眠到硬盘功能，不做大型项目的话跳过这个
   ```
 
 - 可选：确认
@@ -355,31 +387,31 @@ cfdisk /dev/nvme0n1 #选择自己要使用的硬盘进行分区
 1. 挂载 root 子卷
 
    ```bash
-   mount -t btrfs -o subvol=/@,compress=zstd /dev/nvme0n1p2 /mnt
+   mount -t btrfs -o subvol=/@,compress=zstd /dev/nvme0n1p3 /mnt
 
    # -o 指定额外的挂载参数
    # compress=zstd 指定透明压缩，zstd 是压缩算法
    ```
 
-   记得把`/dev/nvme0n1p2`改成你实际的根设备名称。和刚刚的挂载是一样的操作，不过这次是把 `/dev/nvme0n1p2` 上的 `@` 子卷挂载到了 `/mnt`，而不是把 `/dev/nvme0n1p2` 挂载到 `/mnt`。
+   记得把`/dev/nvme0n1p3`改成你实际的根设备名称。和刚刚的挂载是一样的操作，不过这次是把 `/dev/nvme0n1p3` 上的 `@` 子卷挂载到了 `/mnt`，而不是把 `/dev/nvme0n1p3` 挂载到 `/mnt`。
 
    `compress` 是 Btrfs 的另一个特性，透明压缩。在数据写入磁盘前先进行压缩，提升读写性能，节省空间，延长寿命。可以像这样 `zstd:3` 指定压缩等级，最高 15。默认为 3，在意 CPU 性能可以设置成 1。
 
 2. 挂载 home 子卷
 
    ```bash
-   mount --mkdir -t btrfs -o subvol=/@home,compress=zstd /dev/nvme0n1p2 /mnt/home
+   mount --mkdir -t btrfs -o subvol=/@home,compress=zstd /dev/nvme0n1p3 /mnt/home
    ```
 
-   记得把`/dev/nvme0n1p2`改成你实际的根设备名称。由于 `/mnt` 下没有 `/mnt/home` 这个目录，所以要加上 `--mkdir` 命令创建 `/mnt/home` 用来挂载。把 `@home` 子卷挂载到了 `/mnt/home`。
+   记得把`/dev/nvme0n1p3`改成你实际的根设备名称。由于 `/mnt` 下没有 `/mnt/home` 这个目录，所以要加上 `--mkdir` 命令创建 `/mnt/home` 用来挂载。把 `@home` 子卷挂载到了 `/mnt/home`。
 
-3. 可选：挂载 swap 子卷
+3. 启用交换空间
 
-   ```bash
-   mount --mkdir -t btrfs -o subvol=/@swap,compress=zstd /dev/nvme0n1p2 /mnt/swap
+   ```shell
+   swapon /dev/nvme0n1p2 
    ```
 
-   记得把`/dev/nvme0n1p2`改成你实际的根设备名称。
+   记得把`/dev/nvme0n1p2`更换为你实际的交换分区名称。
 
 4. 挂载 EFI 分区（ESP）
 
@@ -437,56 +469,12 @@ Vim 是以键盘操作为核心理念的文本编辑器，很陌生，但是绝�
 
 知道这些就可以开始使用了。不习惯的话可以安装 `nano`。`nano` 的基础操作只需要记住 `Ctrl+F` 搜索、`Ctrl+S` 保存和 `Ctrl+X` 退出即可。你也可以选择安装 `neovim`，Vim 的加强版，更现代更好用。如果安装 `neovim` 的话后面所有 `vim` 命令都改成 `nvim`。
 
-### 可选：硬盘 Swap 交换空间
-
-如果内存大于等于 16G 且不需要休眠到硬盘功能，不做大型项目的话跳过硬盘 Swap 这一部分，后面会配置更适合现代设备的内存 Swap（ZRAM）
-
-参考链接：
-
-> [电源管理/挂起与睡眠 - Arch Linux 中文维基](https://wiki.archlinuxcn.org/wiki/%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/%E6%8C%82%E8%B5%B7%E4%B8%8E%E4%BC%91%E7%9C%A0#%E7%A6%81%E7%94%A8_zswap_%E5%86%99%E5%9B%9E%E4%BB%A5%E4%BB%85%E5%B0%86%E4%BA%A4%E6%8D%A2%E7%A9%BA%E9%97%B4%E7%94%A8%E4%BA%8E%E4%BC%91%E7%9C%A0) | [Swap - ArchWiki](https://wiki.archlinux.org/title/Swap) | [Swap - Manjaro](https://wiki.manjaro.org/index.php?title=Swap)
-
-Swap 用来存放内存中的冷数据，提高电脑的运行速度。还能把硬盘当作虚拟内存使用。设置了硬盘 Swap 还可以使用休眠功能。休眠指的是把系统当前状态写入硬盘，然后电脑完全断电，下一次开机恢复到休眠前的状态。硬盘 Swap 有 Swap 分区或者 Swap 文件两种方式，前者配置更简单，后者配置稍复杂，但是更加灵活。这里采用交换文件的方式。
-
-swap 大小参考：
-
-| 内存(GB) | 不需要休眠(GB) | 需要休眠（GB） | 不建议超过（GB） |
-| -------- | -------------- | -------------- | ---------------- |
-| 1        | 1              | 2              | 2                |
-| 2        | 2              | 3              | 4                |
-| 3        | 3              | 5              | 6                |
-| 4        | 4              | 6              | 8                |
-| 5        | 5              | 7              | 10               |
-| 6        | 6              | 8              | 12               |
-| 8        | 8              | 11             | 16               |
-| 12       | 8              | 15             | 24               |
-| 16       | 8              | 20             | 32               |
-| 24       | 12             | 29             | 48               |
-| 32       | 16             | 38             | 64               |
-| 64       | 32             | 72             | 128              |
-| 128      | 64             | 139            | 256              |
-| 256      | 64             | 272            | 512              |
-
-1. 创建 Swap 文件
-
-   此处的 `64g` 应该是你实际需求的 swap 大小
-
-   ```bash
-   btrfs filesystem mkswapfile --size 64g --uuid clear /mnt/swap/swapfile
-   ```
-
-2. 启用 Swap
-
-   ```bash
-   swapon /mnt/swap/swapfile
-   ```
-
 ### 生成 fstab 文件
 
 系统会根据 fstab 中的内容自动进行挂载。
 
 ```shell
 genfstab -U /mnt > /mnt/etc/fstab
-
 
 # genfstab（生成文件系统表）
 # -U 用 UUID 指定分区
@@ -508,24 +496,18 @@ arch-chroot /mnt
 
 设置时区：
 
-```shell
-timedatectl set-timezone Asia/Shanghai
-```
-
-同步硬件时间：
-
-```bash
-hwclock --systohc
-```
-
-除了 `timedatectl` 命令，还可以手动创建链接。
-
 ```bash
 ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
 
 # ln 是 link 的缩写
 # -s 代表跨文件系统的软链接
 # -f 代表强制执行
+```
+
+同步硬件时间：
+
+```bash
+hwclock --systohc
 ```
 
 ### 本地化设置
@@ -702,54 +684,6 @@ passwd
    ```
    env_block=512+1
    saved_entry=0
-   ```
-
-### ZRAM
-
-> [zswap - ArchWiki](https://wiki.archlinux.org/title/Zswap) | [zram - ArchWiki](https://wiki.archlinux.org/title/Zram)
-
-ZRAM 将内存的部分空间用作交换空间。整理内存中的闲置数据，提高运行速度，扩大可用内存。如果你没有配置 Swap，请一定配置 ZRAM。前面配置了 Swap 的不需要配置 ZRAM，跳过这一部分。
-
-1. 安装 zram-generator
-
-   ```bash
-   pacman -S zram-generator
-   ```
-
-2. 编辑配置文件
-
-   ```bash
-   vim /etc/systemd/zram-generator.conf
-   ```
-
-   ```ini
-   [zram0]
-   zram-size = ram/2
-   compression-algorithm = zstd
-   ```
-
-   `zram-size = ram/2` 设置 ZRAM 的大小是内存的一半，可以根据自己实际的内存大小做调整，内存过小的机器可以酌情调大，内存过大的机器可以调小。这里的大小指是压缩前的数据大小，压缩后实际占用比这个数小很多。一台 16G 内存的电脑，设置 8G 的 ZRAM，可能实际占 3.5G 左右。
-
-   `compression-algorithm` 设置使用 zstd 算法。
-
-3. 禁用 zswap
-
-   zswap 是 Swap 的缓存。需要交换的数据在存入交换空间之前会先被 zswap 压缩后暂时放进内存里。和 ZRAM 功能重复且引入了复杂性，故禁用。
-
-   ```bash
-   vim /etc/default/grub
-   ```
-
-   在 `GRUB_CMDLINE_LINUX_DEFAULT=""` 里写入 `zswap.enabled=0`。
-
-   ```ini
-   GRUB_CMDLINE_LINUX_DEFAULT="... zswap.enabled=0 ..."
-   ```
-
-4. 重新生成 GRUB 的配置文件
-
-   ```bash
-   grub-mkconfig -o /boot/grub/grub.cfg
    ```
 
 ### 启用网络服务
