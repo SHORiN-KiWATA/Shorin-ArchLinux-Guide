@@ -197,6 +197,12 @@ timedatectl set-ntp true
    echo 'Server = https://mirrors.tuna.tsinghua.edu.cn/archlinux/$repo/os/$arch' >> /etc/pacman.d/mirrorlist
    ```
 
+3. 同步软件数据
+
+   ```
+   pacman -Sy
+   ```
+
 #### 如果你不在中国大陆
 
 用 `reflector` 配置最快最新的镜像源，大幅提高软件下载速度。示例命令如下，记得将 `-c` 后的国家/地区代码换成你实际所在地区的。
