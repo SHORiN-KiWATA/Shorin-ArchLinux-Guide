@@ -120,7 +120,7 @@ sudo pacman -S kdeconnect
 
   激活应用程序启动器：Alt
 
-  显示活动切换器：Meta+Tab
+  切换到上一个活动：Meta+Shift+A（需要先新建第二个活动）
 
 ### 无障碍辅助
 
@@ -128,7 +128,7 @@ sudo pacman -S kdeconnect
 
 ### 窗口管理
 
-系统设置 > 窗口和应用 > 窗口管理
+系统设置 > 应用和窗口 > 窗口管理
 
 ### 窗口行为
 
@@ -204,7 +204,7 @@ sudo pacman -S kdeconnect
 
 ### 文字和字体
 
-系统设置 > 外观和样式 > 文字和字体
+系统设置 > 外观和样式 > 文本和字体
 
 我喜欢用 Adwaita 字体，大小 11pt。
 
@@ -235,11 +235,10 @@ sudo pacman -S kdeconnect
 - 光标
 
   Breeze 微风深色，大小 30。
-- SDDM 主题
-
-  Breeze
 
 - 登录屏幕
+
+  系统设置 > 安全和隐私 > 登录屏幕 > 配置外观
 
   换一个壁纸。
 

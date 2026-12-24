@@ -60,16 +60,6 @@
   
   此功能的脚本在 `~/.config/scripts/random-anime-wallpaper.sh`。脚本开头的 `KEEP_COUNT=40` 设置了最多保存多少张壁纸，默认是 40。超过后会自动按照时间顺序删除，所以如果你随机到了喜欢的壁纸记得从 `api-random-download` 目录取出来。
 
-- 桌面自动模糊脚本（已经弃用）
-
-  通过脚本在聚焦时自动切换壁纸为当前壁纸的模糊版本。第一次打开 Niri 会通过 ImageMagick 生成模糊壁纸，CPU 会起飞一会。Niri 已支持窗口模糊，故弃用。如果你不想用测试分支的 Niri，一定要用这个的话可以编辑 `~/.config/niri/config.kdl` 取消下图中 spawn... 那行开头代表注释的 `//`：
-
-  ![](../pictures/shorin-niri/niri-auto-blur-bg.png)
-  
-  脚本路径：`~/.config/scripts/niri_auto_blur_bg.sh`
-
-  缓存文件路径：`~/.cache/blur-wallpapers/`
-
 - overview概览背景壁纸
 
   切换壁纸时通过 waypaper 配置文件中的 `post_command` 功能自动运行 `~/.config/scripts/niri_set_overview_blur_dark_bg.sh` 脚本设置 overview 背景为当前壁纸的暗色模糊版本。
@@ -94,7 +84,7 @@
 
 - 输入法配置
 
-  切换到 RIME 输入法引擎后按下 `F4` 可以打开 RIME 输入法菜单，如果你的 Shorin-Niri 是包括常用软件的完整安装的话里面会包含主流的五笔86、明月拼音、小鹤双拼和注音输入方案。
+  切换到 RIME 输入法引擎后按下 `F4` 可以打开 RIME 输入法菜单，里面包含主流的五笔86、明月拼音、小鹤双拼和注音输入方案。
   
   ![](../pictures/shorin-niri/rime-f4.png)
 
@@ -135,7 +125,7 @@
 
 - 应用模块 `cffi/niri-taskbar`
 
-  用于显示已经开启的应用，此功能由第三方的 `waybar-niri-taskbar` 提供。
+  用于显示已经开启的应用，此功能由第三方的 `waybar-niri-taskbar` 提供。默认没有启用，想用的话安装 `waybar-niri-taskbar-git`，再取消 `config.jsonc` 里 `cffi/niri-taskbar` 的注释。
 
   ![](../pictures/shorin-niri/waybar/taskbar.png)
 
@@ -155,9 +145,9 @@
 
 - 录屏模块 `custom/wfrec`
 
-  支持 wl-screenrec 后端和 wf-recorder 后端的方便录屏模块，尤其录制 GIF 的功能相当好用，支持基本录制设置。简单录屏一般用这个，复杂的工程会用 OBS Studio。
+  支持 gpu-screen-recorder、wl-screenrec 和 wf-recorder 三种后端的方便录屏模块，尤其录制 GIF 的功能相当好用，支持基本录制设置。简单录屏一般用这个，复杂的工程会用 OBS Studio。
   
-  此脚本由 `shorin-contrib-git` AUR 包提供，运行 `shorin screenrec` 命令开启。录制文件存放于 `~/Videos/shorin-screenrec/`。
+  此脚本由 `shorin-screenrec-menu-git` AUR 包提供，运行 `shorin-screenrec-menu` 命令开启。录制文件存放于 `~/Videos/shorin-screenrec-menu/`。
 
   ![](../pictures/shorin-niri/waybar/wfrec.png)
 
@@ -171,11 +161,11 @@
 
   ![](../pictures/shorin-niri/waybar/screenshot-left.gif)
   
-  右键打开截图菜单（`~/.config/waybar/scripts/power-screenshot.sh`），支持一系列设置。可以从 Niri 和 `grim` 两种后端之间切换，还可以设置是否编辑，编辑使用 `satty` 或者 `swappy`（新版本 Shorin-Niri 已经移除了 `swappy`，要使用的话得自己装）。
+  中键打开截图菜单（`~/.config/waybar/scripts/power-screenshot.sh`），支持一系列设置。可以从 Niri 和 `grim` 两种后端之间切换，还可以设置是否编辑，编辑使用 `satty` 或者 `swappy`（得自己装）。
   
   ![](../pictures/shorin-niri/waybar/screenshot-right.gif)
 
-  中键可以长截图，详情看：[SHORiN-KiWATA/wl-longshot](https://github.com/SHORiN-KiWATA/wl-longshot)
+  右键可以长截图，详情看：[SHORiN-KiWATA/wl-longshot](https://github.com/SHORiN-KiWATA/wl-longshot)
 
 - 剪贴板模块 `custom/clipboard`
 
@@ -243,7 +233,7 @@
 
 - 网络模块 `network`
 
-  左键可以打开 `impala` 连接 Wi-Fi，右键可以打开 `nm-connection-editor` 进行高级网络配置。
+  左键可以打开 `impala` 连接 Wi-Fi（后端不是 `iwd` 的话会打开 `nmtui`），右键可以打开 `nm-connection-editor` 进行高级网络配置。
 
   ![](../pictures/shorin-niri/waybar/impala.png)
 
@@ -257,7 +247,7 @@
 
 `Mod+Alt+L` 锁屏。
 
-我移除了类似 `swayidle` 之类自动锁屏熄屏休眠的程序，如果你想暂时离开或者节省电量，可以使用 `Super+Alt+P`，会自动关闭屏幕并锁屏和休眠。
+我移除了类似 `swayidle` 之类自动锁屏熄屏休眠的程序，如果你想暂时离开或者节省电量，可以使用 `Super+Shift+P` 打开电源菜单选择 `挂起`，会自动锁屏。
 
 ## 截图和录屏
 
@@ -265,7 +255,7 @@
 
 Satty 的配置文件在 `~/.config/satty/`。截图保存位置可以通过 Niri 配置文件 `~/.config/niri/config.kdl` 中的 `screenshot-path` 设置，默认在 `~/Pictures/Screenshots/Niri-screenshots/`。
 
-录屏使用任务栏的录屏模块和 OBS Studio。Niri 的录屏需要 `xdg-desktop-portal-gnome` 桌面门户，如果 OBS 没有出现 `屏幕采集（PipeWire）` 选项的话请检查该门户是否正常工作。
+录屏使用任务栏的录屏模块和 OBS Studio。如果 OBS 没有出现 `屏幕采集（PipeWire）` 选项的话请检查 `xdg-desktop-portal` 是否正常工作。
 
 ## Alt+Tab 跳转窗口
 
@@ -283,13 +273,13 @@ Satty 的配置文件在 `~/.config/satty/`。截图保存位置可以通过 Nir
 
 提示符美化使用 Starship，配置文件在 `~/.config/starship.toml`。这个文件由 Matugen 生成，模板位于 `~/.config/matugen/templates/starship-colors.toml`。如果你要更改 Starship 配置，应该更改 Matugen 模板，否则变更壁纸后会被覆盖。或者你可以注释掉 `~/.config/matugen/config.toml` 中 Starship 相关的内容禁用它的 Matugen 同步。
 
-Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 文件和 `function` 目录里的文件定义了所有的功能。
+Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 文件和 `functions` 目录里的文件定义了所有的功能。
 
 - `f`命令
 
   这是我自制的二次元老婆生成器，用 `fastfetch` 显示系统信息的同时随机下载二次元图片替代掉原本的 Arch logo。
 
-  脚本位置：`~/.config/scripts/fastfetch-random-wife.sh`
+  脚本位置：`~/.config/fish/functions/f.fish`
 
   缓存位置：`~/.cache/fastfetch_waifu`
 
@@ -305,9 +295,15 @@ Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 
 
 主要使用 Thunar。`Mod+E` 打开。我制作了一些好用的自定义功能：
 
+- 右键在此处打开终端
+
+- 右键复制路径
+
 - 右键视频显示多媒体信息
 
 - 右键视频转 GIF
+
+- 右键压缩视频大小
 
 - 右键图片转 PNG
 
@@ -321,9 +317,9 @@ Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 
 
 可以在 Thunar 的左上角点击 `编辑` --> `配置自定义动作`
 
-> btw，我保留了 `右键从此处打开终端` 是英文 `Open Terminal Here` 的设计。
+> 粘贴为链接、粘贴图片和打开 VS Code 由我自制的插件 [thunar-smart-actions](https://github.com/SHORiN-KiWATA/thunar-smart-actions) 提供，脚本在 `~/.config/Thunar/actions/`。
 
-除了 Thunar，Nautilus 也作为 `xdg-desktop-portal-gnome` 的依赖被安装了，在软件菜单里叫文档，图标是个蓝色的柜子。我还安装了 Yazi 作为终端文档管理器，方便在终端管理文件。
+除了 Thunar，Nautilus 也作为 `xdg-desktop-portal-gnome` 的依赖被安装了，`Mod+Alt+E` 打开。我还安装了 Yazi 作为终端文档管理器，方便在终端管理文件。
 
 ## 显示管理器（登录界面）
 
@@ -355,7 +351,7 @@ Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 
 
 - `mirror-update`
 
-  使用 `reflector` 更新 pacman 的镜像源。
+  更新 pacman 的镜像源。中国大陆可以选择教育网联合镜像，其他地区使用 `reflector`。
 
 - `sysup`
 
@@ -365,31 +361,19 @@ Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 
 
   清理系统。自动清理孤立软件包、清理软件包缓存、清理过于老旧的系统日志、清空回收站和缩略图、清理 flatpak 残留等等。
 
-  `clean all` 可以删除所有现有的快照，深度清理系统。
+  `clean all` 可以深度清理系统，会清空软件包缓存并删除快照，只保留安装脚本创建的快照和最新的 quicksave。
 
 - `pac`
 
-  TUI 安装软件。
+  TUI 安装软件，包括软件仓库、AUR 和 Flatpak 的软件。
 
 - `pacr`
 
-  对应 `pac`，用于卸载软件。
+  对应 `pac`，用于卸载软件。`pacr --clean` 可以顺便清理软件在 home 目录下残留的文件。
 
 - `pacd`
 
   对应 `pac`，用于降级软件。需要 `downgrade`。
-
-- `pacrrr`
-
-  卸载软件前先追踪软件残留文件，用于避免软件在 home 目录下残留文件。需要 `strace`。
-
-- `pak`
-
-  TUI 安装 Flatpak 软件。
-
-- `pakr`
-
-  卸载 Flatpak 软件。
 
 - `sudo change-grub-theme`
 
@@ -439,7 +423,7 @@ Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 
 
     ```ini
     grid-overview {
-        default-mod-action
+        default-mod-action true
         gap 16
         padding {
             left 64
@@ -451,7 +435,9 @@ Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 
     }
 
     binds {
-        Mod hotkey-overlay-title="切换网格总览界面 toggle grid overview" repeat=false { toggle-grid-overview; }
+        Mod hotkey-overlay-title="切换网格总览界面 toggle grid overview" {
+            release { toggle-grid-overview; }
+        }
     }
     ```
 
@@ -464,16 +450,18 @@ Shell 使用 Fish，配置文件在 `~/.config/fish/`，其下的 `config.fish` 
 - 支持单独给 mod 键绑定功能
 
     ```ini
-    Mod hotkey-overlay-title="切换网格总览界面 toggle grid overview" repeat=false { toggle-grid-overview; }
+    Mod hotkey-overlay-title="切换网格总览界面 toggle grid overview" {
+        release { toggle-grid-overview; }
+    }
     ```
 
 -  热角
 
     ```ini
-    gesture {
+    gestures {
 
         hot-corners {
-            bottom-left { grid-overview }
+            bottom-left { grid-overview; }
         }
     }
     ```

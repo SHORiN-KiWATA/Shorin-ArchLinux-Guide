@@ -27,7 +27,7 @@
    sudo systemctl start plasmalogin
    ```
 
-   自 6.5 版本开始，plasma 同时提供 `sddm` 和 `plasmalogin`，推荐使用 `plasmalogin`。
+   `plasmalogin` 是 KDE Plasma 自己的显示管理器，`plasma-meta` 已经包含了。
 
 3. 登录普通用户
 

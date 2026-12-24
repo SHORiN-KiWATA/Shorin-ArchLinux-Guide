@@ -95,6 +95,15 @@ gsettings set com.github.stunkymonkey.nautilus-open-any-terminal custom-local-co
 
 ### 修改 GNOME 默认终端
 
+安装了 ghostty 的话，从应用列表打开 `btop` 之类的软件时会使用 ghostty。想换成其他终端的话可以用 `xdg-terminal-exec` 设置，以 kitty 为例：
+
+```
+sudo pacman -S xdg-terminal-exec
+echo 'kitty.desktop' > ~/.config/xdg-terminals.list
+```
+
+`Alt+F2` 输入命令后按 `Ctrl+回车` 可以在终端里运行命令，没有安装 `xdg-terminal-exec` 的话需要设置一下终端：
+
 - 方法一：dconf-editor
 
   ```
