@@ -190,6 +190,13 @@ timedatectl set-ntp true
    
    >`>`紧接着的大于号将打印出来的文字覆盖写入（清空原本的文件并写入） `/etc/pacman.d/mirrorlist`，这个文件在 `/etc` 目录下的 `pacman.d` 目录里，名字是 `mirrorlist`。
 
+   可选：再加上中科大和清华的镜像站作为备用。`>>` 是在文件末尾追加，不会清空原本的内容。
+
+   ```
+   echo 'Server = https://mirrors.ustc.edu.cn/archlinux/$repo/os/$arch' >> /etc/pacman.d/mirrorlist
+   echo 'Server = https://mirrors.tuna.tsinghua.edu.cn/archlinux/$repo/os/$arch' >> /etc/pacman.d/mirrorlist
+   ```
+
 #### 如果你不在中国大陆
 
 用 `reflector` 配置最快最新的镜像源，大幅提高软件下载速度。示例命令如下，记得将 `-c` 后的国家/地区代码换成你实际所在地区的。
